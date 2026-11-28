@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>象棋棋力鑑定</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app" data-mode="teach">
+
+  <div class="top-zone" id="topZone"></div>
+  <button class="top-tab" id="topTab" title="滑出選單">
+    <span class="tab-mode" id="tabMode">教學模式</span>
+    <span class="tab-caret">▾</span>
+  </button>
+
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <span class="brand-main">象棋</span>
+      <span class="brand-sub">棋力鑑定</span>
+    </div>
+
+    <nav class="modes" id="modeNav">
+      <button class="mode-btn active" data-mode="teach">教學模式</button>
+      <button class="mode-btn" data-mode="battle">對戰模式</button>
+      <button class="mode-btn" data-mode="rank">棋力鑑定</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="ghost-btn" id="btnUndo" title="悔棋 (Ctrl+Z)">悔棋</button>
+      <button class="ghost-btn" id="btnHint" title="顯示建議">提示</button>
+      <button class="ghost-btn" id="btnNew" title="重新開局">新局</button>
+      <button class="ghost-btn icon" id="btnSound" title="音效開關">♪</button>
+      <button class="ghost-btn" id="btnFull" title="全螢幕 (F)">全螢幕</button>
+      <button class="ghost-btn" id="btnHelp">說明</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="board-area">
+      <div class="board-shell">
+        <div class="board" id="board">
+          <div class="board-grain"></div>
+          <div class="grid" id="grid">
+            <svg class="board-svg" id="boardSvg" viewBox="0 0 800 900" aria-hidden="true"></svg>
+            <div class="layer marks" id="marksLayer"></div>
+            <div class="layer pieces" id="piecesLayer"></div>
+          </div>
+          <div class="check-flash" id="checkFlash" aria-hidden="true">將軍！</div>
+        </div>
+      </div>
+      <div class="board-caption">
+        <span id="captionTurn">紅方先行</span>
+        <span class="caption-sep">·</span>
+        <span id="captionInfo">你執紅棋</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+
+      <section class="card status-card">
+        <div class="turn-line">
+          <div class="turn-dot" id="turnDot"></div>
+          <div class="turn-text" id="turnText">輪到你走</div>
+          <div class="thinking" id="thinking" hidden><span></span><span></span><span></span></div>
+        </div>
+        <div class="eval-wrap" id="evalWrap">
+          <div class="eval-track"><div class="eval-zero"></div><div class="eval-fill" id="evalFill"></div></div>
+          <div class="eval-num" id="evalNum">0.0</div>
+        </div>
+        <div class="gender-line">
+          <span class="gender-label">音色</span>
+          <div class="seg" id="genderSeg">
+            <button class="seg-btn active" data-gender="male">男聲</button>
+            <button class="seg-btn" data-gender="female">女聲</button>
+          </div>
+          <span class="gender-hint">將軍時的配音</span>
+        </div>
+      </section>
+
+      <!-- 教學模式 -->
+      <section class="card coach-card mode-only" data-for="teach">
+        <div class="card-head">
+          <span class="head-dot"></span>教練講評
+          <label class="hint-toggle"><input type="checkbox" id="hintToggle" checked> 顯示建議</label>
+        </div>
+        <div class="grade-row">
+          <div class="grade-badge idle" id="gradeBadge">—</div>
+          <div class="grade-meta">
+            <div class="grade-score" id="gradeScore">等待你的第一步</div>
+            <div class="grade-sub" id="gradeSub">每一步都會替你打分</div>
+          </div>
+        </div>
+        <div class="coach-text" id="coachText">紅方先行。點一下棋子，會亮出可以走的位置。</div>
+        <div class="suggest-box" id="suggestBox"></div>
+      </section>
+
+      <!-- 對戰模式 -->
+      <section class="card battle-card mode-only" data-for="battle">
+        <div class="card-head"><span class="head-dot"></span>本局對手</div>
+        <div class="opp-name" id="oppName">—</div>
+        <div class="opp-desc" id="oppDesc"></div>
+        <div class="opp-tags" id="oppTags"></div>
+        <div class="battle-stats" id="battleStats">
+          <div><b id="statWins">0</b><span>勝</span></div>
+          <div><b id="statLosses">0</b><span>負</span></div>
+          <div><b id="statStreak">0</b><span>連勝</span></div>
+        </div>
+      </section>
+
+      <!-- 棋力鑑定 -->
+      <section class="card rank-card mode-only" data-for="rank">
+        <div class="card-head"><span class="head-dot"></span>我的棋力</div>
+        <div class="rank-hero">
+          <div class="rank-seal" id="rankSeal">未</div>
+          <div class="rank-hero-text">
+            <div class="rank-title" id="rankTitle">尚未鑑定</div>
+            <div class="rank-sub" id="rankSub">從第 10 級開始挑戰</div>
+          </div>
+        </div>
+        <div class="ladder" id="rankLadder"></div>
+        <button class="primary-btn" id="rankBtn">開始鑑定</button>
+      </section>
+
+      <section class="card history-card">
+        <div class="card-head">
+          <span class="head-dot"></span>棋譜
+          <span class="ply-count" id="plyCount">0 手</span>
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="history-empty">還沒有走棋</div>
+        </div>
+      </section>
+
+      <section class="card captured-card">
+        <div class="card-head"><span class="head-dot"></span>吃子</div>
+        <div class="cap-row"><span class="cap-label red">紅吃</span><div class="cap-list" id="capRed"></div></div>
+        <div class="cap-row"><span class="cap-label black">黑吃</span><div class="cap-list" id="capBlack"></div></div>
+      </section>
+
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

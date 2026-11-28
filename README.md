@@ -7,11 +7,15 @@
 ## 目錄結構
 
 ```
-index.html            入口首頁（兩張卡：輪盤／水果盤）
-roulette/index.html   完整版輪盤（本體，單一檔案、GIF 已內嵌 base64）
-slot/index.html       琥比水果盤 —— 預留位子（施工中，不是可玩的機台）
-assets/hubi.jpg       琥比照片（入口首頁用）
-assets/hub.gif        琥比動畫（128×128）
+index.html            入口首頁（遊戲卡片）
+roulette/             完整版輪盤
+slot/                 琥比水果盤・單機版
+slot-online/          琥比水果盤・連線版
+poker/                琥比撲克・幸運翻牌
+7pk/                  HOOBE 7PK・電子撲克
+xiangqi/              象棋棋力鑑定（單機；voices/ 是將軍配音，不能刪）
+vr/                   3D 虛擬實境房間
+assets/               首頁圖示、展示圖（含 xiangqi-cover.webp）
 ```
 
 ## 之後怎麼更新
